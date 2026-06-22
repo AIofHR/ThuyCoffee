@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THÚY COFFEE</title>
+</head>
+<body style="font-family:Arial;background:#e8f8f5;padding:20px">
+<div style="max-width:1100px;margin:auto;background:white;padding:20px;border-radius:15px">
+<h1 style="text-align:center;color:#0b8f72">☕ THÚY COFFEE ☕</h1>
+
+<select id="group"></select>
+<select id="drink"></select>
+<input type="number" id="qty" value="1" min="1">
+<input type="text" id="note" placeholder="Tên khách">
+<button onclick="addOrder()">➕ Thêm</button>
+<button onclick="resetAll()">🗑️ Xóa toàn bộ</button>
+
+<table border="1" width="100%" style="margin-top:10px;border-collapse:collapse">
+<thead><tr><th>Loại nước</th><th>SL</th><th>Ghi chú</th></tr></thead>
+<tbody id="orders"></tbody>
+<tfoot><tr><th>TỔNG</th><th id="totalQty">0</th><th></th></tr></tfoot>
+</table>
+
+<h3>📊 Thống kê</h3>
+<div id="stats"></div>
+
+<p style="text-align:center;color:#0b8f72;font-weight:bold">
+💚 Cám ơn quý khách đã chọn Thúy Coffee 💚
+</p>
+</div>
+
+<script>
+let menu={"Coffee": [{"name": "Cafe Đá", "price": 15000}, {"name": "Cafe Sữa Nhỏ", "price": 18000}, {"name": "Cafe Sữa Lớn", "price": 24000}, {"name": "Cafe Muối Nhỏ", "price": 23000}, {"name": "Cafe Muối Lớn", "price": 28000}, {"name": "Cafe Sữa Sương Sáo", "price": 28000}, {"name": "Bạc Xỉu", "price": 24000}, {"name": "Bạc Xỉu Kem", "price": 28000}, {"name": "Bạc Xỉu Sương Sáo", "price": 28000}, {"name": "Cacao Sữa", "price": 24000}, {"name": "Cacao Sữa Kem", "price": 28000}, {"name": "Matcha Latte", "price": 24000}, {"name": "Matcha Latte Kem", "price": 28000}, {"name": "Matcha Sương Sáo", "price": 28000}, {"name": "Matcha Dâu", "price": 28000}, {"name": "Matcha Xoài", "price": 28000}, {"name": "Matcha Chuối", "price": 28000}], "(+ Sữa Gấu 28K)": [], "Nước Ép": [{"name": "Ép Cam", "price": 20000}, {"name": "Ép Ổi", "price": 20000}, {"name": "Ép Carot", "price": 20000}, {"name": "Ép Dưa Hấu", "price": 20000}, {"name": "Ép Chanh Dây", "price": 20000}, {"name": "Ép Thơm", "price": 25000}, {"name": "Ép Táo", "price": 25000}, {"name": "Ép Dưa Lưới", "price": 25000}], "Rau Má": [{"name": "Rau Má Sữa", "price": 17000}, {"name": "Rau Má Sữa Dừa", "price": 20000}, {"name": "Rau Má Sữa Kem", "price": 22000}, {"name": "Rau Má Sữa Đậu Đỏ", "price": 25000}, {"name": "Rau Má Dừa", "price": 17000}], "Trà": [{"name": "Trà Đào", "price": 20000}, {"name": "Trà Vải", "price": 20000}, {"name": "Trà Lipton", "price": 20000}, {"name": "Trà Ổi", "price": 20000}, {"name": "Trà Sen", "price": 25000}, {"name": "Trà Nhãn", "price": 25000}, {"name": "Trà Xoài", "price": 25000}, {"name": "Trà Dâu", "price": 25000}, {"name": "Trà Dưa Lưới", "price": 25000}, {"name": "Trà Mãng Cầu", "price": 25000}, {"name": "Trà Trái Cây", "price": 25000}], "Sâm": [{"name": "Sâm Lạnh", "price": 12000}, {"name": "Sâm Hạt Chia", "price": 15000}, {"name": "Sâm Sương Sáo Hạt Chia", "price": 18000}, {"name": "Sâm Topping", "price": 20000}, {"name": "Sâm Thảo Mộc", "price": 25000}, {"name": "Sâm Bổ Lượng", "price": 25000}, {"name": "Sâm Dừa", "price": 17000}, {"name": "Sâm Dứa Sữa", "price": 17000}, {"name": "Đá Me", "price": 20000}], "Sinh tố": [{"name": "Sinh Tố Bơ", "price": 28000}, {"name": "Sinh Tố Bơ Kem", "price": 32000}, {"name": "Sinh Tố Dâu", "price": 28000}, {"name": "Sinh Tố Dâu Kem", "price": 32000}, {"name": "Sinh Tố Sapo", "price": 28000}, {"name": "Sinh Tố Mãng Cầu", "price": 28000}, {"name": "Sinh Tố Dưa Lưới", "price": 28000}], "Đá Xay": [{"name": "Cafe Sữa Đá Xay", "price": 28000}, {"name": "Cacao Đá Xay", "price": 28000}, {"name": "Việt Quất Đá Xay", "price": 28000}, {"name": "Matcha Đá Xay", "price": 28000}, {"name": "Chanh Tuyết", "price": 22000}], "Yaua": [{"name": "Yaua Đá", "price": 22000}, {"name": "Yaua Dâu", "price": 27000}, {"name": "Yaua Xoài", "price": 27000}, {"name": "Yaua Việt Quất", "price": 27000}, {"name": "Yaua Trái Cây", "price": 32000}], "Soda": [{"name": "Soda Dâu", "price": 17000}, {"name": "Soda Việt Quất", "price": 17000}, {"name": "Soda Blue", "price": 17000}, {"name": "Soda Bạc Hà", "price": 17000}], "Dừa": [{"name": "Dừa Đá", "price": 20000}, {"name": "Dừa Tắc", "price": 20000}, {"name": "Dừa Tắc Xí Muội", "price": 20000}, {"name": "Dừa Nhiệt Đới", "price": 25000}, {"name": "Dừa Hạt Chia", "price": 25000}, {"name": "Dừa Đào", "price": 25000}, {"name": "Dừa Sen", "price": 25000}, {"name": "Dừa Thảo Mộc", "price": 25000}, {"name": "Dừa Thảo Mộc Full Topping", "price": 30000}], "***": [{"name": "Trà Sữa Tươi", "price": 20000}, {"name": "Trà Sữa Tươi Trân Châu Trắng", "price": 25000}, {"name": "Trà Sữa Tươi Sương Sáo", "price": 25000}, {"name": "Lipton Sữa", "price": 20000}, {"name": "Lipton Sữa Kem", "price": 25000}, {"name": "Nước Ngọt Các Loại", "price": 15000}, {"name": "Redbull", "price": 18000}]};
+let orders=JSON.parse(localStorage.getItem('thuy_orders')||'{}');
+
+const group=document.getElementById('group');
+const drink=document.getElementById('drink');
+
+function loadGroups(){
+ Object.keys(menu).forEach(g=>group.add(new Option(g,g)));
+ loadDrinks();
+}
+
+function loadDrinks(){
+ drink.innerHTML='';
+ (menu[group.value]||[]).forEach(x=>drink.add(new Option(x.name,x.name)));
+}
+group.onchange=loadDrinks;
+
+function addOrder(){
+ let d=drink.value;
+ let q=parseInt(document.getElementById('qty').value)||1;
+ let n=document.getElementById('note').value.trim();
+
+ if(!orders[d]) orders[d]={qty:0,notes:[]};
+ orders[d].qty+=q;
+
+ if(n && !orders[d].notes.includes(n))
+    orders[d].notes.push(n);
+
+ localStorage.setItem('thuy_orders',JSON.stringify(orders));
+ render();
+}
+
+function render(){
+ let html='';
+ let total=0;
+ let customers=new Set();
+
+ for(let k in orders){
+   total+=orders[k].qty;
+   orders[k].notes.forEach(x=>customers.add(x));
+   html+=`<tr><td>${k}</td><td>${orders[k].qty}</td><td>${orders[k].notes.join(', ')}</td></tr>`;
+ }
+
+ document.getElementById('orders').innerHTML=html;
+ document.getElementById('totalQty').innerText=total;
+ document.getElementById('stats').innerHTML='Số loại nước: '+Object.keys(orders).length+'<br>Tên khách: '+[...customers].join(', ');
+}
+
+function resetAll(){
+ if(confirm('Xóa toàn bộ dữ liệu?')){
+   orders={};
+   localStorage.removeItem('thuy_orders');
+   render();
+ }
+}
+
+loadGroups();
+render();
+</script>
+</body>
+</html>
